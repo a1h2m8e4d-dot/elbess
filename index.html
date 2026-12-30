@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <meta name="description" content="دفتر حسابات إلكتروني بسيط لإدارة مديونيات العملاء." />
+    <title>دفتر الحسابات | إدارة مديونيات العملاء</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <div id="loading" class="loading-overlay" aria-live="polite" aria-label="جارٍ التحميل">
+      <span class="spinner"></span>
+    </div>
+
+    <main id="login-screen" class="login-screen" hidden>
+      <section class="login-card">
+        <div class="brand-mark" aria-hidden="true">د</div>
+        <p class="eyebrow">دفتر حساباتك في مكان واحد</p>
+        <h1>مرحباً بعودتك</h1>
+        <p class="muted">سجّل الدخول لمتابعة حسابات عملائك.</p>
+        <div id="config-warning" class="notice" hidden></div>
+        <form id="login-form" class="form-stack">
+          <label for="email">البريد الإلكتروني</label>
+          <input id="email" name="email" type="email" autocomplete="username" required />
+          <label for="password">كلمة المرور</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required />
+          <p id="login-error" class="field-error" role="alert" hidden></p>
+          <button id="login-button" class="button primary full-width" type="submit">تسجيل الدخول</button>
+        </form>
+        <footer>Developed by Ahmed Hafez</footer>
+      </section>
+    </main>
+
+    <div id="app-screen" class="app-shell" hidden>
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="الصفحة الرئيسية">
+          <span class="brand-mark small" aria-hidden="true">د</span>
+          <span>دفتر الحسابات</span>
+        </a>
+        <button id="logout-button" class="button quiet" type="button">تسجيل الخروج</button>
+      </header>
+
+      <main class="page-content">
+        <section id="clients-view">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">نظرة عامة</p>
+              <h1>حسابات العملاء</h1>
+              <p class="muted">تابع الأرصدة وسجّل كل حركة بسهولة.</p>
+            </div>
+            <button id="add-client-button" class="button primary" type="button">
+              <span aria-hidden="true">＋</span> عميل جديد
+            </button>
+          </div>
+
+          <section class="stats-grid" aria-label="ملخص الحسابات">
+            <article class="stat-card">
+              <span class="stat-icon debt-icon" aria-hidden="true">ج</span>
+              <div><p class="muted">إجمالي المديونيات</p><strong id="total-balance">٠ ج</strong></div>
+            </article>
+            <article class="stat-card">
+              <span class="stat-icon clients-icon" aria-hidden="true">♙</span>
+              <div><p class="muted">عملاء عليهم مديونية</p><strong id="owing-count">٠</strong></div>
+            </article>
+          </section>
+
+          <div class="list-heading">
+            <div>
+              <h2>قائمة العملاء</h2>
+              <span id="client-count" class="muted small-text">٠ عميل</span>
+            </div>
+            <label class="search-box">
+              <span aria-hidden="true">⌕</span>
+              <input id="search-input" type="search" placeholder="ابحث بالاسم أو رقم الهاتف" aria-label="ابحث عن عميل" />
+            </label>
+          </div>
+
+          <section id="clients-list" class="clients-grid" aria-live="polite"></section>
+          <div id="empty-state" class="empty-state" hidden>
+            <span class="empty-icon" aria-hidden="true">☷</span>
+            <h3>لا يوجد عملاء حتى الآن</h3>
+            <p class="muted">أضف أول عميل لبدء تسجيل الحسابات.</p>
+            <button class="button secondary" type="button" data-open-add-client>إضافة عميل</button>
+          </div>
+        </section>
+
+        <section id="client-view" hidden>
+          <button id="back-button" class="back-button" type="button">→ <span>العودة إلى العملاء</span></button>
+          <section class="client-summary">
+            <div class="client-summary-top">
+              <span id="detail-avatar" class="client-avatar large-avatar"></span>
+              <div class="client-heading">
+                <p class="eyebrow">كشف حساب العميل</p>
+                <h1 id="detail-name"></h1>
+                <p id="detail-phone" class="muted"></p>
+              </div>
+            </div>
+            <div class="balance-panel">
+              <span class="muted">الرصيد المتبقي</span>
+              <strong id="detail-balance">٠ ج</strong>
+            </div>
+          </section>
+
+          <div class="action-grid">
+            <button id="payment-button" class="action-button payment-action" type="button">
+              <span class="action-symbol" aria-hidden="true">−</span>
+              <span><strong>خصم / استلام دفعة</strong><small>تسجيل مبلغ تم سداده</small></span>
+              <span class="action-chevron" aria-hidden="true">←</span>
+            </button>
+            <button id="debt-button" class="action-button debt-action" type="button">
+              <span class="action-symbol" aria-hidden="true">＋</span>
+              <span><strong>إضافة مديونية</strong><small>إضافة مبلغ جديد للحساب</small></span>
+              <span class="action-chevron" aria-hidden="true">←</span>
+            </button>
+          </div>
+
+          <section class="ledger-section">
+            <div class="list-heading ledger-heading">
+              <div><h2>سجل الحركات</h2><span id="transaction-count" class="muted small-text"></span></div>
+            </div>
+            <div id="transactions-list" class="transactions-list" aria-live="polite"></div>
+            <div id="transactions-empty" class="empty-state compact" hidden>
+              <h3>لا توجد حركات مسجلة</h3>
+              <p class="muted">ستظهر هنا كل المديونيات والدفعات.</p>
+            </div>
+          </section>
+        </section>
+      </main>
+      <footer class="app-footer">Developed by Ahmed Hafez</footer>
+    </div>
+
+    <dialog id="client-dialog" class="modal">
+      <form id="client-form" class="modal-card">
+        <div class="modal-heading">
+          <div><p class="eyebrow">حساب جديد</p><h2>إضافة عميل</h2></div>
+          <button class="icon-button" type="button" data-close-dialog aria-label="إغلاق">×</button>
+        </div>
+        <label for="client-name">اسم العميل <span class="required">*</span></label>
+        <input id="client-name" name="name" maxlength="100" required />
+        <label for="client-phone">رقم التليفون <span class="optional">(اختياري)</span></label>
+        <input id="client-phone" name="phone" type="tel" inputmode="tel" maxlength="30" />
+        <label for="opening-balance">الرصيد الافتتاحي <span class="optional">(اختياري)</span></label>
+        <div class="input-with-suffix"><input id="opening-balance" name="balance" type="number" min="0" step="0.01" value="0" required /><span>جنيه</span></div>
+        <div class="modal-actions">
+          <button class="button secondary" type="button" data-close-dialog>إلغاء</button>
+          <button class="button primary" type="submit">حفظ العميل</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="transaction-dialog" class="modal">
+      <form id="transaction-form" class="modal-card">
+        <div class="modal-heading">
+          <div><p id="transaction-eyebrow" class="eyebrow"></p><h2 id="transaction-title"></h2></div>
+          <button class="icon-button" type="button" data-close-dialog aria-label="إغلاق">×</button>
+        </div>
+        <label for="transaction-amount">المبلغ <span class="required">*</span></label>
+        <div class="input-with-suffix"><input id="transaction-amount" name="amount" type="number" min="0.01" step="0.01" required /><span>جنيه</span></div>
+        <label id="transaction-note-label" for="transaction-note"></label>
+        <input id="transaction-note" name="note" maxlength="240" />
+        <label for="transaction-date">التاريخ <span class="required">*</span></label>
+        <input id="transaction-date" name="date" type="date" required />
+        <p id="transaction-form-error" class="field-error" role="alert" hidden></p>
+        <div class="modal-actions">
+          <button class="button secondary" type="button" data-close-dialog>إلغاء</button>
+          <button id="transaction-submit" class="button primary" type="submit">حفظ الحركة</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>
