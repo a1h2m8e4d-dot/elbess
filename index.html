@@ -5,7 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f5f7fb" />
     <meta name="description" content="دفتر حسابات إلكتروني بسيط لإدارة مديونيات العملاء." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="دفتر الحسابات" />
     <title>دفتر الحسابات | إدارة مديونيات العملاء</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -19,7 +24,7 @@
 
     <main id="login-screen" class="login-screen" hidden>
       <section class="login-card">
-        <div class="brand-mark" aria-hidden="true">د</div>
+        <img class="app-logo login-logo" src="./logo.png" alt="لوجو التطبيق" />
         <p class="eyebrow">دفتر حساباتك في مكان واحد</p>
         <h1>مرحباً بعودتك</h1>
         <p class="muted">سجّل الدخول لمتابعة حسابات عملائك.</p>
@@ -32,6 +37,9 @@
           <p id="login-error" class="field-error" role="alert" hidden></p>
           <button id="login-button" class="button primary full-width" type="submit">تسجيل الدخول</button>
         </form>
+        <button class="button secondary full-width install-app-button" type="button" data-install-app>
+          <span aria-hidden="true">⇩</span><span class="install-label">تثبيت التطبيق</span>
+        </button>
         <footer>Developed by Ahmed Hafez</footer>
       </section>
     </main>
@@ -39,10 +47,15 @@
     <div id="app-screen" class="app-shell" hidden>
       <header class="topbar">
         <a class="brand" href="#" aria-label="الصفحة الرئيسية">
-          <span class="brand-mark small" aria-hidden="true">د</span>
+          <img class="app-logo small-logo" src="./logo.png" alt="" />
           <span>دفتر الحسابات</span>
         </a>
-        <button id="logout-button" class="button quiet" type="button">تسجيل الخروج</button>
+        <div class="topbar-actions">
+          <button class="button secondary install-app-button" type="button" data-install-app>
+            <span aria-hidden="true">⇩</span><span class="install-label">تثبيت التطبيق</span>
+          </button>
+          <button id="logout-button" class="button quiet" type="button">تسجيل الخروج</button>
+        </div>
       </header>
 
       <main class="page-content">
