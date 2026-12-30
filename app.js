@@ -45,6 +45,52 @@ let selectedClientId = null;
 let transactionsUnsubscribe = null;
 let transactionMode = "pay";
 let busy = false;
+let deferredInstallPrompt = null;
+
+function updateInstallButtons() {
+  const isInstalled = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  document.querySelectorAll("[data-install-app]").forEach((button) => {
+    button.hidden = isInstalled;
+  });
+}
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  updateInstallButtons();
+  showToast("تم تثبيت التطبيق بنجاح.");
+});
+
+document.querySelectorAll("[data-install-app]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    if (!deferredInstallPrompt) {
+      showToast("للتثبيت، افتح قائمة المتصفح واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».", "info");
+      return;
+    }
+
+    const installPrompt = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    await installPrompt.prompt();
+    const result = await installPrompt.userChoice;
+    if (result.outcome === "accepted") showToast("جارٍ تثبيت التطبيق...");
+  });
+});
+
+updateInstallButtons();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch((error) => {
+        console.error("تعذر تسجيل Service Worker:", error);
+        showToast("تعذر تفعيل دعم تثبيت التطبيق. تحقق من تشغيله عبر HTTPS أو localhost.", "error");
+      });
+  });
+}
 
 const configured = Object.values(firebaseConfig).every(Boolean);
 if (configured) {
